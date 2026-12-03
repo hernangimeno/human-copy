@@ -1,6 +1,6 @@
 # human-copy
 
-<img width="2160" height="2700" alt="human-copy-linkedin" src="https://github.com/user-attachments/assets/2309fcd7-1533-4357-919f-e45709080119" />
+<img width="100%" alt="The same brief written by Claude Opus 5.5 without the skill and with human-copy" src="https://github.com/user-attachments/assets/2309fcd7-1533-4357-919f-e45709080119" />
 
 Writing copy with AI sucks. It's bad.
 
@@ -24,16 +24,16 @@ Before it writes a batch or a sequence, the model plans it. It fills in a variet
 
 Two rules keep the rows apart. No order of moves, opener or ask can cover more than a third of the messages on a channel. And no two rows can match on all three.
 
-The angle comes from the account's own facts. Rotation decides the rest.
+The angle comes from the account's own facts. The other seven get rotated across the batch.
 
 Sequences work the same way. Every touch has a job: a new angle, a customer story, something useful to hand over, a question about who owns the topic, a short bump, or a close. A touch can't reuse the angle, proof or ask of one that came before it.
 
-Then it checks its own work. `scripts/variety_check.py` blanks the account and contact names, so a formula with the names swapped still counts as a repeat. The set fails if:
+Then it checks its own work. `scripts/variety_check.py` blanks the account and contact names, so a formula with the names swapped still counts as a repeat. It skips the variety map, sign-offs and `Noticed:` notes, so a shared "Best," doesn't trip it. The set fails if:
 
 - two messages share a subject line, their first three words or a closing sentence
 - the same six-word run shows up in three accounts, or twice in one
 - one shape covers more than a third of a channel's messages
-- there's an em or en dash anywhere
+- there's an em or en dash in any message
 
 If the model has no shell, it compares subject lines, first three words and last sentences by hand.
 
@@ -46,7 +46,7 @@ git clone https://github.com/hernangimeno/human-copy.git
 cp -R human-copy/skills/human-copy ~/.claude/skills/
 ```
 
-No skills folder? Paste `SKILL.md` into the system prompt. Add `references/variety-and-sequences.md` when you want sequences or batches.
+No skills folder? Paste `SKILL.md` into the system prompt and add the three files in `references/`, which it points to.
 
 ## Use
 
@@ -66,7 +66,7 @@ Two things stay with you. It only uses the numbers and customer names you give i
 python3 skills/human-copy/scripts/variety_check.py my_batch.md
 ```
 
-The file needs one `## Account | Contact` heading per account and one `### Touch 1 | email_t1` heading per touch. The script runs on Python 3 with the standard library, so there's nothing to install.
+The file needs one `## Account | Contact` heading per account. For sequences, add one `### Touch 1 | email_t1` heading per touch. The script runs on Python 3 with the standard library, so there's nothing to install.
 
 ## What's in the folder
 
