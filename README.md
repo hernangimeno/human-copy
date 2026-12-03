@@ -1,6 +1,6 @@
 # human-copy
 
-<img width="2160" height="2700" alt="human-copy-linkedin" src="https://github.com/user-attachments/assets/bd1fc1d3-62fe-4fd8-af13-4ecdc3d647e8" />
+<img width="2160" height="2700" alt="human-copy-linkedin" src="https://github.com/user-attachments/assets/2309fcd7-1533-4357-919f-e45709080119" />
 
 Writing copy with AI sucks. It's bad.
 
