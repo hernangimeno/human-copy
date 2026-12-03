@@ -9,7 +9,9 @@ Input: a text file in the skill's output layout.
 
     <message>
 
-Lines before the first "## " heading (the variety map) are ignored.
+Lines before the first "## " heading (the variety map), a "Noticed:" note
+after a message, code fences and a sign-off at the end of a message
+("Best,", "Cheers, Sam", "{{sender_first_name}}") are ignored.
 Account and contact names are blanked before comparing, so a formula with
 the names swapped still counts as a repeat.
 
@@ -33,7 +35,35 @@ GREETING_WORD = r"(?:hi|hey|hello|dear|hola|buenas|buen d[ií]a|buenos d[ií]as|
 GREETING = re.compile(
     rf"^\s*(?:{GREETING_WORD}\b[^,!.:\n]{{0,40}}?|NAMEX)\s*[,!.:](?:\s+|$)", re.IGNORECASE
 )
+# "Noticed:" / "**Noticed**:" / "- Noticed:" / "## Noticed", or "Noticed: ..." with a capital N
+NOTICED = re.compile(r"^[-*>#\s]*(?:(?i:noticed)[*\s]*:?[*\s]*$|Noticed[*\s]*:)")
 SENTENCE_END = re.compile(r"(?<=[.?!])\s+")
+VALEDICTION = (
+    r"(?i:best|all the best|best wishes|best regards|kind regards|warm regards|warmly|regards|"
+    r"sincerely|take care|thanks|thank you|many thanks|cheers|talk soon|speak soon|"
+    r"saludos|un saludo|un abrazo|abrazo|abrazos|gracias|muchas gracias|mil gracias|atentamente|"
+    r"cordialmente|obrigado|obrigada|muito obrigado|muito obrigada|abra[cç]o|abra[cç]os|atenciosamente)"
+)
+MERGE_FIELD = r"(?:\{\{?\s*[\w.]+\s*\}?\})"
+NAME_WORD = r"(?:[^\W\d_][\w'-]*)"
+# "Best," / "Cheers, Sam." / "Muchas gracias,"
+CAPITAL_NAME = r"(?:[^\W\d_a-z][\w'-]*)"
+SIGNED_BY = rf"(?:{MERGE_FIELD}(?:\s+{MERGE_FIELD})?|{CAPITAL_NAME}(?:\s+{CAPITAL_NAME}){{0,2}})"
+VALEDICTION_LINE = re.compile(rf"^\s*{VALEDICTION}\s*[,!.]?\s*(?:{SIGNED_BY}\s*[.!]?)?\s*$")
+# "{{sender.first_name}}" anywhere it is the whole line
+MERGE_LINE = re.compile(rf"^\s*{MERGE_FIELD}(?:\s+{MERGE_FIELD})?\s*$")
+# "Sam" / "Ana Ruiz": a bare name, trusted only after a valediction or as a single word
+BARE_NAME_LINE = re.compile(rf"^\s*{NAME_WORD}(?:\s+{NAME_WORD})?\s*$")
+SIGNOFF_MAX_LINES = 2
+NAME_STOPWORDS = {
+    "the", "and", "of", "for", "de", "del", "la", "el", "los", "las", "y", "e", "do", "da",
+    "open", "group", "inc", "labs", "co", "company", "global", "digital", "systems",
+    "solutions", "hub", "one", "new", "app", "pay", "air", "health", "salud",
+    "next", "first", "better", "real", "now", "all", "top", "best", "big", "smart", "bright",
+    "prime", "north", "south", "east", "west", "central", "united", "national", "international",
+    "american", "latam", "bank", "insurance", "capital", "money", "cloud", "data", "tech",
+    "logistics", "foods", "food", "home", "life", "go", "get", "just", "good", "great",
+}
 
 
 @dataclass
@@ -56,6 +86,11 @@ def parse(text: str) -> list[Message]:
     current: Message | None = None
     for raw in text.replace("’", "'").replace("‘", "'").splitlines():
         line = raw.rstrip()
+        if line.lstrip().startswith("```"):
+            continue
+        if NOTICED.match(line):
+            current = None
+            continue
         if line.startswith("## "):
             parts = [p.strip() for p in line[3:].split("|")]
             account, contact = parts[0], (parts[1] if len(parts) > 1 else "")
@@ -83,10 +118,18 @@ def _has_text(message: Message) -> bool:
 
 
 def blank_names(text: str, message: Message) -> str:
+    """Blank the full names in any case, and single name words only as written.
+
+    Single words skip short and common words, so an account called "Open English"
+    does not turn every "open to" into a match.
+    """
     for name, mark in ((message.account, "ACCTX"), (message.contact, "NAMEX")):
-        for part in sorted({name, *name.split()}, key=len, reverse=True):
-            if len(part) > 1:
-                text = re.sub(rf"(?<!\w){re.escape(part)}(?!\w)", mark, text, flags=re.IGNORECASE)
+        name = name.strip()
+        if len(name) > 1:
+            text = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", mark, text, flags=re.IGNORECASE)
+        for part in sorted(set(name.split()), key=len, reverse=True):
+            if part != name and len(part) > 3 and part[:1].isupper() and part.lower() not in NAME_STOPWORDS:
+                text = re.sub(rf"(?<!\w){re.escape(part)}(?!\w)", mark, text)
     return text
 
 
@@ -94,9 +137,40 @@ def tokens(text: str) -> list[str]:
     return [t.lower() for t in TOKEN.findall(text)]
 
 
+def is_signoff(line: str, previous: str | None) -> bool:
+    if "?" in line:
+        return False
+    if VALEDICTION_LINE.match(line) or MERGE_LINE.match(line):
+        return True
+    if BARE_NAME_LINE.match(line) and line.strip()[:1].isupper():
+        after_valediction = previous is not None and VALEDICTION_LINE.match(previous) is not None
+        return after_valediction or len(line.split()) == 1
+    return False
+
+
+def without_signoff(lines: list[str]) -> list[str]:
+    """Drop up to two trailing sign-off lines ("Best," / "Sam" / "Cheers, Sam").
+
+    Never drops the last line of text: a one-line DM stays whole.
+    """
+    kept = [line for line in lines]
+    while kept and not kept[-1].strip():
+        kept.pop()
+    dropped = 0
+    while dropped < SIGNOFF_MAX_LINES and len([l for l in kept if l.strip()]) > 1:
+        previous = next((l for l in reversed(kept[:-1]) if l.strip()), None)
+        if not is_signoff(kept[-1], previous):
+            break
+        kept.pop()
+        dropped += 1
+        while kept and not kept[-1].strip():
+            kept.pop()
+    return kept
+
+
 def paragraphs(message: Message) -> list[str]:
     blocks, block = [], []
-    for line in message.lines:
+    for line in without_signoff(message.lines):
         if line.strip():
             block.append(line.strip())
         elif block:
