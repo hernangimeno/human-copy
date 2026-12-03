@@ -1,23 +1,39 @@
 # human-copy
 
-A skill that gets an AI model to write B2B outbound (cold emails, follow-ups, LinkedIn notes, DMs and voice notes) the way a person writes to a peer.
+You can tell when an AI wrote a cold email. So can the person you sent it to.
 
-Models give themselves away twice. One message sounds like a machine: the buzzwords, the tidy three-part sentences, the "I hope this finds you well". And fifteen messages sound like one message with the names changed. This skill deals with both.
+It shows up twice. First in the message itself: the buzzwords, the neat three-part sentences, the "I hope this finds you well". Then in the batch. Ask a model for fifteen emails and you get one email fifteen times with the names changed.
 
-## What it does
+human-copy is a skill that goes after both. It gets a model to write outbound (cold emails, follow-ups, LinkedIn notes, DMs, voice notes) the way you'd write to a sharp peer, and to give every account its own message.
 
-- **Build.** Give it a brief or a messy CRM export and it writes the message, the sequence, or the whole batch.
-- **Rewrite.** Give it your own cadence and it keeps your touches, your order, your facts and your merge fields (`{{first_name}}`), and changes only the wording, the rhythm and the layout. Anything it would restructure goes in a short note for you to decide.
-- **Rewrite + Build.** It rewrites what you have and adds the touches or accounts you ask for, written to differ from the ones you already had.
-- **Audit.** It marks drafts PASS or FAIL against your facts, with a reason and a replacement for each failure.
+## What you can ask it for
 
-## How it keeps a batch from repeating
+**Build.** Hand it a brief or a messy CRM export. It writes the message, the sequence or the whole batch.
 
-Before writing a batch or a sequence, the model fills in a variety map: one row per message, with a choice on eight axes: the angle, the order of moves, the way it opens, the proof, the ask, the length, the subject line and the greeting. No order of moves, opener or ask may cover more than a third of the batch, and no two rows may match on all three. The account's own facts pick the angle. Rotation picks the rest.
+**Rewrite.** Hand it your own cadence. Your touches, your order, your facts and your merge fields (`{{first_name}}`) stay where they are. It only changes the wording, the rhythm and the layout. If it thinks something should be restructured, it tells you in a short note and leaves the call to you.
 
-In a sequence, each touch has a job (a new angle, a customer story, something useful to hand over, a question about who owns the topic, a short bump, a close), and no touch repeats the angle, proof or ask of an earlier one.
+**Rewrite + Build.** It rewrites what you have and adds the touches or accounts you ask for. The new ones come out different from the ones you already had.
 
-After writing, `scripts/variety_check.py` blanks the account and contact names and fails the set if two messages share a subject line, their first three words or a closing sentence, if a six-word run appears in three accounts or twice in one, if one shape covers more than a third of a channel's messages, or if an em or en dash turns up. A model with no shell compares subject lines, first three words and last sentences by hand.
+**Audit.** Give it drafts and your facts. Each draft gets a PASS or a FAIL, a reason, and a replacement if it failed.
+
+## How it stops repeating itself
+
+Before it writes a batch or a sequence, the model plans it. It fills in a variety map, one row per message, and picks eight things for each row: the angle, the order of moves, how it opens, the proof, the ask, the length, the subject line and the greeting.
+
+Two rules keep the rows apart. No order of moves, opener or ask can cover more than a third of the messages on a channel. And no two rows can match on all three.
+
+The angle comes from the account's own facts. Rotation decides the rest.
+
+Sequences work the same way. Every touch has a job: a new angle, a customer story, something useful to hand over, a question about who owns the topic, a short bump, or a close. A touch can't reuse the angle, proof or ask of one that came before it.
+
+Then it checks its own work. `scripts/variety_check.py` blanks the account and contact names, so a formula with the names swapped still counts as a repeat. The set fails if:
+
+- two messages share a subject line, their first three words or a closing sentence
+- the same six-word run shows up in three accounts, or twice in one
+- one shape covers more than a third of a channel's messages
+- there's an em or en dash anywhere
+
+If the model has no shell, it compares subject lines, first three words and last sentences by hand.
 
 ## Install
 
@@ -28,7 +44,7 @@ git clone https://github.com/hernangimeno/human-copy.git
 cp -R human-copy/skills/human-copy ~/.claude/skills/
 ```
 
-For a model with no skills folder, paste `SKILL.md` into the system prompt, and add `references/variety-and-sequences.md` when you ask for sequences or batches.
+No skills folder? Paste `SKILL.md` into the system prompt. Add `references/variety-and-sequences.md` when you want sequences or batches.
 
 ## Use
 
@@ -40,7 +56,7 @@ Use human-copy. Write a 3-touch sequence (email, LinkedIn DM, email) for each of
 Use human-copy. Here is my cadence. Make it sound human and keep its structure: <your cadence>
 ```
 
-You bring the facts: the skill only uses the numbers and customer names you give it. You also set how many touches a sequence has and when they go out.
+Two things stay with you. It only uses the numbers and customer names you give it, and it says so when a proof point is missing. And you decide how many touches a sequence has and when they go out.
 
 ## Check a batch yourself
 
@@ -48,7 +64,7 @@ You bring the facts: the skill only uses the numbers and customer names you give
 python3 skills/human-copy/scripts/variety_check.py my_batch.md
 ```
 
-The file uses one `## Account | Contact` heading per account and one `### Touch 1 | email_t1` heading per touch. The script uses Python 3 and the standard library only.
+The file needs one `## Account | Contact` heading per account and one `### Touch 1 | email_t1` heading per touch. The script runs on Python 3 with the standard library, so there's nothing to install.
 
 ## What's in the folder
 
