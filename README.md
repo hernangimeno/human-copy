@@ -1,10 +1,10 @@
 # human-copy
 
-You can tell when an AI wrote a cold email. So can the person you sent it to.
+Writing copy with AI sucks. It's bad.
 
-It shows up twice. First in the message itself: the buzzwords, the neat three-part sentences, the "I hope this finds you well". Then in the batch. Ask a model for fifteen emails and you get one email fifteen times with the names changed.
+Not only you'll get sloppy copy but, if you fix it, you'll get the same exact formulas and angles for each one of your thousand-accounts in a cadence.
 
-human-copy is a skill that goes after both. It gets a model to write outbound (cold emails, follow-ups, LinkedIn notes, DMs, voice notes) the way you'd write to a sharp peer, and to give every account its own message.
+human-copy is a skill that tries to fix this. It gets a model to write outbound (cold emails, follow-ups, LinkedIn notes, DMs, voice notes) the way you'd write to a peer, and to give every account its own message.
 
 ## What you can ask it for
 
