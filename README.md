@@ -1,6 +1,6 @@
 # human-copy
 
-<img width="100%" alt="The same brief written by Claude Opus 5.5 without the skill and with human-copy" src="https://github.com/user-attachments/assets/a917599e-4182-4779-8dd5-237d60f59d64" />
+<img width="2160" height="2700" alt="human-copy-linkedin" src="https://github.com/user-attachments/assets/bd1fc1d3-62fe-4fd8-af13-4ecdc3d647e8" />
 
 Writing copy with AI sucks. It's bad.
 
