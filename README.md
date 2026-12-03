@@ -3,6 +3,7 @@
 <img width="3200" height="1792" alt="human-copy-comparison" src="https://github.com/user-attachments/assets/a917599e-4182-4779-8dd5-237d60f59d64" />
 
 
+
 Writing copy with AI sucks. It's bad.
 
 Not only you'll get sloppy copy but, if you fix it, you'll get the same exact formulas and angles for each one of your thousand-accounts in a cadence.
