@@ -34,7 +34,7 @@ Picked from the account's own facts. This is the one axis that fit decides.
 | Observation chain | What you saw -> what it usually means -> ask |
 | Story first | A customer's situation and result -> bridge to them -> ask |
 | Give then ask | Hand over the finding -> ask permission to send the rest |
-| Two-liner | One line about them, one line of ask. Nothing else |
+| Two-liner | One line about them, one line of ask. Nothing else. Best on DMs, connect notes and follow-ups. On `email_t1` it becomes two short paragraphs of one or two sentences each, 35 to 50 words |
 | Problem then proof | Their likely problem in their words -> one proof -> ask |
 | Wrong person | Say what it is about -> ask who owns it |
 | Sender's story | Who you are in one line of track record -> why them -> ask |
@@ -45,7 +45,7 @@ Question · statement about them · first-person action (`Went through...`) · a
 
 ### Proof
 
-Named customer with a figure · named customer without a figure · the sender's own experience · none. When the fact base holds several proofs, match each account by industry and region first, then spread what is left: no proof on more than ⌈N/3⌉ rows.
+Named customer with a figure · named customer without a figure · the sender's own experience · none. When the fact base holds several proofs, match each account by industry and region first, then spread what is left: no proof on more than ⌈N/3⌉ rows. With a single proof, put it on the rows where it fits best, up to ⌈N/3⌉ of them; the other rows use the sender's own experience or no proof.
 
 ### Ask (the last line)
 
@@ -120,7 +120,7 @@ Rules inside a sequence:
 
 - No touch repeats the angle, the proof or the ask type of an earlier touch.
 - Every touch makes sense to someone who never read the others. At most one touch in the sequence points back at an earlier one, and it does so without guilt (`sent you a note on X` is fine; how long they have been silent is never mentioned).
-- A follow-up that adds nothing is cut. `Checking in` is not a job.
+- In a Build, a follow-up that adds nothing is cut. `Checking in` is not a job. In a Rewrite, it stays and goes under `Noticed:`.
 - Touches get shorter as the sequence goes on. The longest is rarely the last.
 - A LinkedIn touch is written as LinkedIn, not as the email shortened.
 
